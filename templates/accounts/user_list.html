@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block page_heading %}{{ title }}{% endblock %}
+{% block page_subheading %}{{ description }}{% endblock %}
+
+{% block content %}
+<div class="card-border rounded-lg shadow-sm overflow-hidden card-inner" style="background-color:#24292e;">
+    <!-- Header -->
+    <div class="px-6 py-2" style="border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-medium text-gray-100">{{ title }}</h3>
+                <p class="text-sm text-gray-300">Total Found: <span class="font-medium text-gray-100">{{ users|length }}</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User List -->
+    <div class="divide-y divide-gray-700">
+        {% for user in users %}
+        <div class="p-4 flex items-center space-x-4 hover:bg-[#1b2226]">
+            <!-- Profile Picture -->
+            <img class="h-12 w-12 rounded-full object-cover" 
+                 src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}https://avatars.dicebear.com/api/identicon/{{ user.username }}.svg{% endif %}" 
+                 alt="Avatar for {{ user.username }}">
+            
+            <!-- User Info -->
+            <div>
+                <p class="font-semibold text-gray-100">{{ user.username }}</p>
+                <p class="text-sm text-gray-400">{{ user.specialization|default:'No specialization provided' }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-6 text-center text-gray-500">
+            No users found in this directory.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

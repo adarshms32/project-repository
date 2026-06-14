@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block full_content %}
+<div class="flex items-center justify-center min-h-screen">
+    <div class="max-w-md w-full mx-4">
+        <div class="card-border rounded-lg shadow-lg overflow-hidden" style="background-color: #24292e;">
+            <!-- Header with Logo -->
+            <div class="px-6 pt-8 pb-6 text-center">
+                <!-- Research / microscope icon -->
+                <svg class="h-12 w-12 mx-auto mb-4 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 2v2.5A3.5 3.5 0 0012.5 8H14v2h-1.5a5.5 5.5 0 01-5.5-5.5V2h2z" fill="currentColor" opacity="0.9" />
+                    <path d="M21 20v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-1c0-1.1.9-2 2-2h1a3 3 0 013-3h6a3 3 0 013 3h1c1.1 0 2 .9 2 2z" fill="currentColor" opacity="0.6" />
+                    <path d="M7 16c0-2.21 1.79-4 4-4h0v-3.5a1 1 0 00-1-1H9V6h6v1.5h-1a1 1 0 00-1 1V12h0c2.21 0 4 1.79 4 4v.5H7V16z" fill="currentColor" opacity="0.8" />
+                </svg>
+                <h2 class="text-2xl font-bold text-gray-100">Research Repository</h2>
+                <p class="mt-2 text-sm text-gray-400">A curated space for college research projects</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="px-6 pb-8">
+                {% if form.errors %}
+                <div class="mb-6 p-4 rounded-md bg-red-500 bg-opacity-10 border border-red-500">
+                    <p class="text-red-100 text-sm">Your username and password didn't match. Please try again.</p>
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+                    
+                    <!-- Username field -->
+                    <div>
+                        <label for="id_username" class="block text-sm font-medium text-gray-300">Username</label>
+                        <input type="text" name="username" id="id_username" required
+                            class="mt-1 block w-full rounded-md bg-[#2D3748] border border-gray-700 text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                            placeholder="Enter your username">
+                    </div>
+
+                    <!-- Password field -->
+                    <div>
+                        <label for="id_password" class="block text-sm font-medium text-gray-300">Password</label>
+                        <input type="password" name="password" id="id_password" required
+                            class="mt-1 block w-full rounded-md bg-[#2D3748] border border-gray-700 text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                            placeholder="Enter your password">
+                    </div>
+
+                    <!-- Submit button -->
+                    <div>
+                        <button type="submit" 
+                            class="w-full bg-amber-500 hover:bg-amber-600 text-white font-medium py-2.5 px-4 rounded-md shadow transition duration-150">
+                            Sign in
+                        </button>
+                    </div>
+                </form>
+
+                <!-- === ADD THIS BLOCK TO LINK TO REGISTRATION === -->
+                <div class="pt-6 text-center text-sm">
+                    <p class="text-gray-400">
+                        Don't have an account?
+                        <a href="{% url 'register' %}" class="font-medium text-amber-500 hover:text-amber-400">
+                            Sign up
+                        </a>
+                    </p>
+                </div>
+                <!-- === END OF BLOCK === -->
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block is_login_page %}true{% endblock %}

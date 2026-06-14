@@ -15,8 +15,25 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from django.contrib.auth.views import LoginView
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.conf import settings
+from django.conf.urls.static import static
+
+# Redirect root to login if not authenticated, else to projects
+def root_redirect(request):
+    if request.user.is_authenticated:
+        return redirect('project_list')
+    return redirect('login')
 
 urlpatterns = [
+    path('', root_redirect, name='root'),  # Root URL handler
     path('admin/', admin.site.urls),
+    path('projects/', include('projects.urls')),
+    path('accounts/', include('accounts.urls')),  # Use our custom accounts URLs
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

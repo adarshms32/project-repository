@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Research Repository{% endblock %}</title>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gh: {
+                            900: '#0b1117',
+                            800: '#0f1720',
+                            700: '#374151'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto']
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/motion-ui/dist/motion-ui.min.css">
+
+    <style>
+        :root { --card-bg: #0b1220; --card-border: rgba(27,31,35,0.06); --card-text: #e6eef6; }
+        .card-border {
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--card-text);
+        }
+        .card-inner { color: var(--card-text); }
+        .card-dark {
+            background: #24292e !important;
+            border-color: rgba(255,255,255,0.06) !important;
+            color: #e6eef6 !important;
+        }
+        .repo-name { font-weight: 600; letter-spacing: -0.01em; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Helvetica Neue", monospace; }
+        body {
+            background-color: #0b1220;
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+
+{% if not is_login_page %}
+<nav class="bg-[color:var(--nav-bg,#071026)] border-b border-gray-800" style="background-color:#071026">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center space-x-4">
+                <a href="/" class="flex items-center repo-name text-white hover:text-gray-200">
+                    <svg class="h-6 w-6 mr-2 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                        <path d="M9 2v2.5A3.5 3.5 0 0012.5 8H14v2h-1.5a5.5 5.5 0 01-5.5-5.5V2h2z" fill="currentColor" opacity="0.9" />
+                        <path d="M21 20v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-1c0-1.1.9-2 2-2h1a3 3 0 013-3h6a3 3 0 013 3h1c1.1 0 2 .9 2 2z" fill="currentColor" opacity="0.6" />
+                        <path d="M7 16c0-2.21 1.79-4 4-4h0v-3.5a1 1 0 00-1-1H9V6h6v1.5h-1a1 1 0 00-1 1V12h0c2.21 0 4 1.79 4 4v.5H7V16z" fill="currentColor" opacity="0.8" />
+                    </svg>
+                    <span class="text-lg">Research Repo</span>
+                </a>
+
+                <div class="hidden sm:flex items-center space-x-3 text-sm text-gray-300">
+                    <a href="{% url 'project_list' %}" class="hover:text-white">Projects</a>
+                    <a href="#" class="hover:text-white">Departments</a>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center flex-1 px-6">
+                <form action="{% url 'project_list' %}" method="get" class="w-full">
+                    <div class="relative">
+                        <input name="q" type="search" placeholder="Search projects, authors, tags..." class="w-full bg-gray-800 border border-gray-700 rounded-full py-2 pl-4 pr-10 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+                        <button type="submit" class="absolute right-1 top-1/2 -translate-y-1/2 text-gray-300 p-1">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'project_create' %}" class="hidden sm:inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">New Project</a>
+                    <a href="{% url 'profile' %}" class="hidden sm:inline-flex items-center px-3 py-1.5 border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-gray-800">Profile</a>
+                    <a href="{% url 'logout' %}" class="hidden sm:inline-flex items-center px-3 py-1.5 border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-gray-800">Logout</a>
+                    
+                    <a href="{% url 'profile' %}" class="ml-2">
+                        {% if user.profile_picture %}
+                            {% now "U" as cache_buster %}
+                            <img class="h-8 w-8 rounded-full border object-cover" src="{{ user.profile_picture.url }}?v={{ cache_buster }}" alt="avatar">
+                        {% else %}
+                            <img class="h-8 w-8 rounded-full border" src="https://avatars.dicebear.com/api/identicon/{{ user.username }}.svg" alt="avatar">
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Sign in</a>
+                {% endif %}
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="p-2 rounded-md text-gray-300 hover:bg-gh-800 focus:outline-none">
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-gh-900">
+        <div class="px-4 py-3 space-y-2">
+            <a href="{% url 'project_list' %}" class="block text-gray-300">Projects</a>
+            <a href="#" class="block text-gray-300">Departments</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}" class="block text-gray-300">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="block text-gray-300">Sign in</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    {% block full_content %}
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {% if not is_login_page %}
+        <aside class="lg:col-span-1">
+            <div class="space-y-4 sticky top-6">
+                <div class="card-border card-dark rounded-lg p-4 shadow-sm motion-reveal card-inner">
+                    <h3 class="text-sm font-semibold text-gray-100">Repository</h3>
+                    <p class="mt-1 text-xs text-gray-300">College Research Repository</p>
+                    <div class="mt-3 border-t border-gray-700 pt-3 text-sm">
+                        <a href="{% url 'project_list' %}" class="block py-1 text-gray-300 hover:underline">All Projects</a>
+                        <a href="{% url 'my_contributions' %}" class="block py-1 text-gray-300 hover:underline">My Contributions</a>
+                        <a href="{% url 'starred_projects' %}" class="block py-1 text-gray-300 hover:underline">Stars</a>
+                    </div>
+                </div>
+
+                <!-- 
+                  ======================================
+                  THIS IS THE MODIFIED BLOCK
+                  ======================================
+                -->
+                <div class="card-border card-dark rounded-lg p-4 shadow-sm motion-reveal card-inner">
+                    <h4 class="text-sm font-semibold text-gray-100">Directories</h4>
+                    <div class="mt-2 text-sm text-gray-300">
+                        <a href="{% url 'student_list' %}" class="block py-1 hover:text-gray-100">Browse Students</a>
+                        <a href="{% url 'professor_list' %}" class="block py-1 hover:text-gray-100">Browse Professors</a>
+                    </div>
+                </div>
+                <!-- === END OF MODIFIED BLOCK === -->
+
+            </div>
+        </aside>
+        {% endif %}
+
+        <section class="{% if not is_login_page %}lg:col-span-3{% else %}w-full{% endif %}">
+            {% if not is_login_page %}
+            <div class="mb-6">
+                <div>
+                    <h1 class="text-2xl font-semibold text-white">{% block page_heading %}Welcome{% endblock %}</h1>
+                    <p class="text-sm text-gray-400">{% block page_subheading %}A curated space for college research projects{% endblock %}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% block content %}
+            <div class="card-border rounded-lg p-6 shadow-sm motion-reveal card-inner">
+                <div class="text-sm">
+                    <p class="mb-4">Use this repository to browse and manage research projects. The layout aims to resemble a clean GitHub-like interface while staying lightweight.</p>
+                    <div class="border border-gray-700 rounded-md p-4 mono text-xs text-gray-300">
+                        <strong class="text-xs">Tip:</strong> Use the search box above to quickly find projects by title or author.
+                    </div>
+                </div>
+            </div>
+            {% endblock %}
+        </section>
+    </div>
+    {% endblock %}
+</main>
+
+<footer class="border-t border-gray-800" style="background-color:#071026">
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-sm text-gray-400 text-center">
+        © 2025 College Research Repository. Built with ❤️.
+    </div>
+</footer>
+
+<script>
+    // mobile menu toggle
+    const btn = document.getElementById('mobile-menu-button');
+    const mobile = document.getElementById('mobile-menu');
+    if (btn && mobile) {
+        btn.addEventListener('click', () => mobile.classList.toggle('hidden'));
+    }
+
+    // small reveal observation for nicer motion
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('slide-in-down');
+                entry.target.style.transitionDelay = (idx * 80) + 'ms';
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.motion-reveal').forEach(el => revealObserver.observe(el));
+</script>
+
+</body>
+</html>
+

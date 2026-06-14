@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto w-full mt-4">
+  <div class="card-border rounded-lg shadow-sm overflow-hidden card-inner" style="background-color:#24292e;">
+    <div class="px-6 py-2" style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <h3 class="text-lg font-medium text-gray-100">
+        {% if form.instance.pk %}
+          Edit Project
+        {% else %}
+          Add New Project
+        {% endif %}
+      </h3>
+      <p class="text-sm text-gray-300">Use this form to {% if form.instance.pk %}update{% else %}create{% endif %} a research project.</p>
+    </div>
+
+    <div class="px-6 py-6">
+      <style>
+        /* Scoped styles for the project edit/create form fields */
+        .project-form input[type="text"],
+        .project-form input[type="email"],
+        .project-form input[type="date"],
+        .project-form input[type="number"],
+        .project-form textarea,
+        .project-form select,
+        .project-form input[type="url"] {
+          background-color: #2D3748; /* field background */
+          color: #E2E8F0; /* text color inside field */
+          border: 1px solid #4A5568; /* subtle border */
+          padding: 0.5rem; /* small inner spacing */
+          border-radius: 0.375rem; /* match other rounded controls */
+        }
+
+        .project-form ::placeholder {
+          color: rgba(226,232,240,0.6);
+        }
+
+        .project-form input:focus,
+        .project-form textarea:focus,
+        .project-form select:focus {
+          outline: none;
+          border-color: #4299E1; /* focus border */
+          box-shadow: 0 0 0 3px rgba(66,153,225,0.12); /* subtle blue halo */
+        }
+        
+        /* === ADDED THIS BLOCK FOR FILE INPUTS === */
+        .project-form input[type="file"] {
+          background-color: #2D3748;
+          color: #E2E8F0;
+          border: 1px solid #4A5568;
+          padding: 0.5rem;
+          border-radius: 0.375rem;
+          width: 100%;
+          font-size: 0.875rem;
+        }
+        .project-form input[type="file"]::file-selector-button {
+            font-weight: 600;
+            background-color: #4A5568;
+            color: #E2E8F0;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 0.25rem;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+        .project-form input[type="file"]::file-selector-button:hover {
+            background-color: #5A6578;
+        }
+        /* === END OF ADDED BLOCK === */
+
+        /* Keep labels high contrast */
+        .project-form label {
+          color: #E2E8F0;
+        }
+
+        /* If form.as_p outputs .form-group or p wrappers, ensure spacing */
+        .project-form p { margin-bottom: 0.75rem; }
+      </style>
+
+      <form method="POST" enctype="multipart/form-data" novalidate class="project-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="mb-4 p-4 rounded-md bg-red-500 bg-opacity-10 border border-red-500 text-red-100">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+        
+        {% for field in form %}
+        <div class="mb-4">
+            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-200 mb-1">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {% if field.help_text %}
+            <p class="mt-1 text-sm text-gray-400">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+            <p class="mt-1 text-sm text-red-400">{{ field.errors.0 }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="mt-4 flex items-center space-x-3">
+          <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm rounded-md shadow">
+            {% if form.instance.pk %}
+              Update
+            {% else %}
+              Save
+            {% endif %}
+          </button>
+          <a href="{% url 'project_list' %}" class="inline-flex items-center px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-100 text-sm rounded-md">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="h-24"></div>
+
+{% endblock %}
